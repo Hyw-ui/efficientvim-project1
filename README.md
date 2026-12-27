@@ -1,8 +1,22 @@
-# 项目1：EfficientViM 课程规模复现
+# EfficientViM 课程项目1：轻量视觉模型复现与效率分析
 
-本目录是课程项目1的代码目录。官方 EfficientViM 分类代码已作为未修改的副本放在
-`../EfficientViM-main`，随代码包一起提供。代码包不包含 CIFAR-100 原始数据、`.pth`
-权重和逐样本预测文件；数据和权重由训练脚本生成，逐样本预测由分析脚本生成。当前包含：
+**一句话简介：** 在 CIFAR-100 上以统一训练预算复现课程版 EfficientViM，并完成
+HSM 消融、效率测量与误差分析。
+
+## 项目概览
+
+- **问题与场景：** 在课程可承受的 32×32、100 类、100 epoch 预算下，比较轻量视觉
+  主干在精度、参数量、FLOPs、延迟和吞吐之间的相对关系，作为视觉状态空间模型
+  的课程规模复现与教学实验。
+- **主要功能：** 统一数据管线、三个基线与课程版 EfficientViM 的训练/验证/测试、
+  HSM-SSD 参数等容量消融、效率测量、逐类误差/混淆矩阵分析和报告图表生成。
+- **方法概述：** 固定分层验证集与统一训练配方；课程版 EfficientViM-mini 保留
+  官方 HSM-SSD/FFN 结构并调整 stem 下采样率以适配 32×32；用 `ConvLocalMixer`
+  替换 HSM-SSD 完成参数等容量消融。架构细节见
+  [docs/architecture.md](docs/architecture.md)，实验设置与结果见
+  [docs/experiments.md](docs/experiments.md)。
+
+当前代码包含：
 
 - CIFAR-100 数据管线（官方 train/test + 固定分层 10% 验证集）
 - 统一单卡训练器（ResNet-18、MobileNetV3-Small、课程版 EfficientViM）
@@ -10,14 +24,22 @@
 - 效率测量、逐类误差/混淆矩阵分析与报告图表脚本
 - 冒烟测试（随机数据下的前向、反向、优化器 step 和完整 epoch）
 
-一键运行三个模型 × 三个种子的脚本是 [scripts/run_main_experiments.ps1](scripts/run_main_experiments.ps1)，HSM 消融的三个种子由 [scripts/run_ablation_experiments.ps1](scripts/run_ablation_experiments.ps1) 运行。实验日志见 [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md)，最终实验报告单独提交。
+一键运行三个模型 × 三个种子的脚本是
+[scripts/run_main_experiments.ps1](scripts/run_main_experiments.ps1)，HSM 消融的
+三个种子由 [scripts/run_ablation_experiments.ps1](scripts/run_ablation_experiments.ps1)
+运行。实验日志见 [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md)，最终实验报告单独提交。
 
-## 目录
+## 目录结构
 
 ```text
 project1/
+├─ .github/workflows/ci.yml # 格式、静态检查与测试工作流
+├─ .gitignore
+├─ LICENSE                  # 本项目 MIT 许可证
+├─ pyproject.toml           # 项目元数据、依赖和工具配置
 ├─ configs/                 # 每个实验唯一配置
-├─ data/                    # 固定划分文件（CIFAR-100 图像运行时下载）
+├─ data/                    # 数据说明和固定划分文件（CIFAR-100 运行时下载）
+├─ docs/                    # 架构、实验与复现说明
 ├─ results/                 # 配置、日志、指标、效率、误差分析和图表
 │  ├─ cifar100/             # 主实验与 HSM 消融的原始运行目录
 │  ├─ efficiency/           # 参数量、FLOPs、延迟、吞吐、显存和训练时间
@@ -31,40 +53,72 @@ project1/
 │  ├─ measure_efficiency.py
 │  ├─ analyze_errors.py
 │  └─ make_figures.py
-├─ src/
+├─ src/efficientvim_course/
+│  ├─ __init__.py
 │  ├─ data.py               # 数据、划分、增强、DataLoader
 │  ├─ models.py             # 四个模型的统一构建入口（含 HSM 消融）
 │  └─ train.py              # 训练/验证/测试和断点保存
 ├─ tests/
+├─ third_party/
+│  └─ EfficientViM-main/    # 官方 classification 分支、许可证与来源说明
+├─ CONTRIBUTING.md
 ├─ EXPERIMENT_LOG.md        # 按工作顺序整理的实验日志
 ├─ requirements-lock.txt    # 环境锁定文件
 └─ README.md
 ```
 
-## 环境与依赖
+## 环境要求与安装
 
-解压代码包后，目录应包含 `project1/` 和 `EfficientViM-main/`。在解压目录执行：
+需要 Python 3.11–3.12；正式实验在 Python 3.12.4、PyTorch 2.14.1+cu130、
+CUDA 13.0、NVIDIA GeForce RTX 4060 Laptop（8GB）上完成。解压代码包后进入
+`project1/` 目录执行：
 
 ```powershell
-python -m venv EfficientViM-main\.venv
-EfficientViM-main\.venv\Scripts\python.exe -m pip install -r project1\requirements-lock.txt
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+```
+
+也可以用 `requirements-lock.txt` 复现当前环境：
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+.\.venv\Scripts\python.exe -m pip install -e . --no-deps
 ```
 
 以下命令都在 `project1` 目录执行；`$PY` 指向上面的虚拟环境：
 
 ```powershell
-cd project1
-$PY = "..\EfficientViM-main\.venv\Scripts\python.exe"
+$PY = ".\.venv\Scripts\python.exe"
 ```
 
-环境锁定文件 `requirements-lock.txt` 已包含 torch、torchvision、timm、fvcore、
-matplotlib、pytest 等依赖。
+环境锁定文件 `requirements-lock.txt` 保存了 torch、torchvision、timm、fvcore、
+matplotlib、pytest、ruff 等依赖的当前版本。
 
-## 1. 运行测试
+## 主要结果与指标口径
+
+| 模型 | 参数量 | FLOPs (M) | Test Top-1 (%) | Test Top-5 (%) |
+|---|---:|---:|---:|---:|
+| ResNet-18 | 11,227,812 | 37.16 | 56.74±0.14 | 78.31±0.32 |
+| MobileNetV3-Small | 1,620,356 | 2.33 | 43.92±0.28 | 73.11±0.54 |
+| EfficientViM-mini | 1,494,682 | 16.74 | 48.10±1.06 | 71.02±1.84 |
+| EfficientViM-mini（conv 消融） | 1,494,402 | 17.98 | 48.94±0.75 | 70.89±0.72 |
+
+报告的是三个随机种子的均值±标准差；Top-1/Top-5 只在验证集选出
+checkpoint 后，于 CIFAR-100 官方测试集评估一次。FLOPs 采用官方仓库一致的
+`fvcore.nn.flop_count` 口径（1 MAC 计为 1 FLOP）。完整结果和效率表见
+[docs/experiments.md](docs/experiments.md) 与 `results/`。
+
+## 1. 测试与代码检查
 
 ```powershell
+& $PY -m ruff check .
+& $PY -m ruff format --check .
 & $PY -m pytest tests -q
 ```
+
+仓库同时提供 [.github/workflows/ci.yml](.github/workflows/ci.yml)，在推送主分支
+和提交 Pull Request 时运行同样的格式、静态检查和测试门禁。工程规范细节见
+[docs/engineering.md](docs/engineering.md)。
 
 应看到所有测试通过，其中包括：
 
@@ -73,12 +127,12 @@ matplotlib、pytest 等依赖。
 - HSM 消融与主模型的参数总量匹配在 1% 以内，且消融网络中不再包含 HSMSSD；
 - 随机数据上的一个完整训练 step 能成功执行。
 
-## 2. 最小冒烟训练
+## 2. 最小可运行示例
 
 先用随机 32×32 数据跑通训练器，不下载 CIFAR-100：
 
 ```powershell
-& $PY src/train.py --config configs/smoke.yaml --fake-data `
+& $PY -m efficientvim_course.train --config configs/smoke.yaml --fake-data `
     --max-train-batches 3 --max-val-batches 2
 ```
 
@@ -93,17 +147,17 @@ matplotlib、pytest 等依赖。
 四个模型都试一遍：
 
 ```powershell
-& $PY src/train.py --config configs/smoke.yaml --fake-data --model resnet18 `
+& $PY -m efficientvim_course.train --config configs/smoke.yaml --fake-data --model resnet18 `
     --max-train-batches 3 --max-val-batches 2
-& $PY src/train.py --config configs/smoke.yaml --fake-data --model mobilenet_v3_small `
+& $PY -m efficientvim_course.train --config configs/smoke.yaml --fake-data --model mobilenet_v3_small `
     --max-train-batches 3 --max-val-batches 2
-& $PY src/train.py --config configs/smoke.yaml --fake-data --model efficientvim_mini `
+& $PY -m efficientvim_course.train --config configs/smoke.yaml --fake-data --model efficientvim_mini `
     --max-train-batches 3 --max-val-batches 2
-& $PY src/train.py --config configs/smoke.yaml --fake-data --model efficientvim_mini_conv `
+& $PY -m efficientvim_course.train --config configs/smoke.yaml --fake-data --model efficientvim_mini_conv `
     --max-train-batches 3 --max-val-batches 2
 ```
 
-## 3. 下载 CIFAR-100 并跑一个真实 batch
+## 3. 数据获取与目录放置
 
 首次训练时会自动通过 torchvision 下载 CIFAR-100 到 `data/`。
 
@@ -115,7 +169,7 @@ curl.exe -L -C - -o data\cifar-100-python.tar.gz `
 ```
 
 ```powershell
-& $PY src/train.py --config configs/cifar100_resnet18.yaml `
+& $PY -m efficientvim_course.train --config configs/cifar100_resnet18.yaml `
     --epochs 1 --max-train-batches 20 --max-val-batches 10
 ```
 
@@ -131,19 +185,19 @@ data/splits/cifar100_val10_seed42.json
 
 ```powershell
 # ResNet-18，3 个种子
-& $PY src/train.py --config configs/cifar100_resnet18.yaml --seed 0
-& $PY src/train.py --config configs/cifar100_resnet18.yaml --seed 1
-& $PY src/train.py --config configs/cifar100_resnet18.yaml --seed 2
+& $PY -m efficientvim_course.train --config configs/cifar100_resnet18.yaml --seed 0
+& $PY -m efficientvim_course.train --config configs/cifar100_resnet18.yaml --seed 1
+& $PY -m efficientvim_course.train --config configs/cifar100_resnet18.yaml --seed 2
 
 # MobileNetV3-Small，3 个种子
-& $PY src/train.py --config configs/cifar100_mobilenetv3_small.yaml --seed 0
-& $PY src/train.py --config configs/cifar100_mobilenetv3_small.yaml --seed 1
-& $PY src/train.py --config configs/cifar100_mobilenetv3_small.yaml --seed 2
+& $PY -m efficientvim_course.train --config configs/cifar100_mobilenetv3_small.yaml --seed 0
+& $PY -m efficientvim_course.train --config configs/cifar100_mobilenetv3_small.yaml --seed 1
+& $PY -m efficientvim_course.train --config configs/cifar100_mobilenetv3_small.yaml --seed 2
 
 # 课程版 EfficientViM，3 个种子
-& $PY src/train.py --config configs/cifar100_efficientvim_mini.yaml --seed 0
-& $PY src/train.py --config configs/cifar100_efficientvim_mini.yaml --seed 1
-& $PY src/train.py --config configs/cifar100_efficientvim_mini.yaml --seed 2
+& $PY -m efficientvim_course.train --config configs/cifar100_efficientvim_mini.yaml --seed 0
+& $PY -m efficientvim_course.train --config configs/cifar100_efficientvim_mini.yaml --seed 1
+& $PY -m efficientvim_course.train --config configs/cifar100_efficientvim_mini.yaml --seed 2
 ```
 
 ## 5. HSM 消融训练
@@ -176,9 +230,9 @@ pwsh -ExecutionPolicy Bypass -File .\scripts\run_ablation_experiments.ps1
 也可以手动运行：
 
 ```powershell
-& $PY src/train.py --config configs/cifar100_efficientvim_mini_conv.yaml --seed 0
-& $PY src/train.py --config configs/cifar100_efficientvim_mini_conv.yaml --seed 1
-& $PY src/train.py --config configs/cifar100_efficientvim_mini_conv.yaml --seed 2
+& $PY -m efficientvim_course.train --config configs/cifar100_efficientvim_mini_conv.yaml --seed 0
+& $PY -m efficientvim_course.train --config configs/cifar100_efficientvim_mini_conv.yaml --seed 1
+& $PY -m efficientvim_course.train --config configs/cifar100_efficientvim_mini_conv.yaml --seed 2
 ```
 
 输出目录为 `results\cifar100\efficientvim_mini_conv\seed{0,1,2}`，文件结构
@@ -303,6 +357,27 @@ pwsh -ExecutionPolicy Bypass -File .\scripts\run_postprocessing.ps1
 - 逐类准确率、混淆矩阵和逐样本预测来自官方测试集，只用于最终报告，不参与任何模型选择或超参调整。
 - MobileNetV3-Small 在统一配方下训练集准确率约 70%，相对 ResNet-18 和 EfficientViM-mini（都超过 99%）明显欠拟合；这是共享训练配方的局限，应在报告中讨论，不能用单独调参后的结果替换主结果。
 - 结果目录中的 `summary.json` 来自验证集选出的 checkpoint，测试集仅用于最终报告。
+
+## 团队分工与贡献说明
+
+- 项目协调：黄彦玮（202425310309）
+- 数据与评测：赖逸恒（202425310310）
+- 模型与训练：黄彦玮、庄佳鹏（202425310328）
+- 脚本、图表与报告整理：黄彦玮
+
+具体角色、产出与报告中的贡献说明见提交的最终实验报告附录 C。协作流程见
+[CONTRIBUTING.md](CONTRIBUTING.md)。
+
+## 许可证、数据与第三方代码来源
+
+- **本项目代码：** MIT License，见 [LICENSE](LICENSE)。
+- **数据：** CIFAR-100（Krizhevsky, 2009），官方下载地址和划分约定见
+  [data/README.md](data/README.md)。原始数据不随代码包提交。
+- **第三方代码：** 官方 EfficientViM 仓库
+  <https://github.com/mlvlab/EfficientViM> 的 `classification` 分支（MIT License）作为
+  未修改的模型实现副本放在
+  [third_party/EfficientViM-main](third_party/EfficientViM-main)。本项目只调整了
+  加载路径，并补充了课程版 stem、训练器、消融和评测代码；官方原许可证随副本保留。
 
 ## 本机实测速度
 
