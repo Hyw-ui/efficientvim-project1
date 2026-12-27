@@ -10,8 +10,8 @@ import torch
 import torch.nn as nn
 from torchvision import models as tv_models
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-OFFICIAL_REPO = PROJECT_ROOT.parent / "EfficientViM-main"
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+OFFICIAL_REPO = PROJECT_ROOT / "third_party" / "EfficientViM-main"
 
 
 def _official_efficientvim():

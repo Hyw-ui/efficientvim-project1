@@ -7,14 +7,13 @@ import argparse
 import csv
 import json
 import math
-import sys
 from collections import defaultdict
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence
-
-import numpy as np
+from typing import Any
 
 import matplotlib
+import numpy as np
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -23,8 +22,6 @@ from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.ticker import NullLocator  # noqa: E402
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
 
 RESULTS_DIR = PROJECT_ROOT / "results"
 MAIN_RESULTS = RESULTS_DIR / "main_results.csv"
@@ -65,7 +62,7 @@ def model_color(model: str) -> str:
     return fallback(index % 10)
 
 
-def ordered_models(models: Sequence[str]) -> List[str]:
+def ordered_models(models: Sequence[str]) -> list[str]:
     return sorted(
         set(models),
         key=lambda name: (
@@ -75,20 +72,20 @@ def ordered_models(models: Sequence[str]) -> List[str]:
     )
 
 
-def read_csv_rows(path: Path) -> List[Dict[str, str]]:
+def read_csv_rows(path: Path) -> list[dict[str, str]]:
     if not path.exists():
         return []
     with open(path, newline="", encoding="utf-8") as handle:
         return list(csv.DictReader(handle))
 
 
-def read_json(path: Path) -> Optional[Dict[str, Any]]:
+def read_json(path: Path) -> dict[str, Any] | None:
     if not path.exists():
         return None
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def to_float(value: Any) -> Optional[float]:
+def to_float(value: Any) -> float | None:
     if value is None or value == "":
         return None
     try:
@@ -129,7 +126,7 @@ def plain_log_ticks(ax: plt.Axes) -> None:
     ax.xaxis.set_minor_locator(NullLocator())
 
 
-def efficiency_rows() -> Dict[str, Dict[str, Any]]:
+def efficiency_rows() -> dict[str, dict[str, Any]]:
     payload = read_json(EFFICIENCY_JSON)
     if not payload:
         return {}
@@ -137,12 +134,14 @@ def efficiency_rows() -> Dict[str, Dict[str, Any]]:
     return {str(row["model"]): row for row in rows}
 
 
-def main_results_rows() -> List[Dict[str, str]]:
+def main_results_rows() -> list[dict[str, str]]:
     rows = read_csv_rows(MAIN_RESULTS)
     return sorted(
         rows,
         key=lambda row: (
-            MODEL_ORDER.index(row["model"]) if row["model"] in MODEL_ORDER else len(MODEL_ORDER),
+            MODEL_ORDER.index(row["model"])
+            if row["model"] in MODEL_ORDER
+            else len(MODEL_ORDER),
             row["model"],
         ),
     )
@@ -151,7 +150,7 @@ def main_results_rows() -> List[Dict[str, str]]:
 def plot_accuracy_cost(
     output_dir: Path,
     cost_key: str,
-    cost_data: Dict[str, Dict[str, Any]],
+    cost_data: dict[str, dict[str, Any]],
     xlabel: str,
     filename: str,
 ) -> None:
@@ -235,7 +234,7 @@ def plot_training_curves(output_dir: Path) -> None:
     if not rows:
         print("[skip] training_curves: no training_curves.csv")
         return
-    grouped: Dict[str, Dict[int, List[Dict[str, float]]]] = defaultdict(
+    grouped: dict[str, dict[int, list[dict[str, float]]]] = defaultdict(
         lambda: defaultdict(list)
     )
     for row in rows:
@@ -254,12 +253,18 @@ def plot_training_curves(output_dir: Path) -> None:
     for model in models:
         epochs_by_model = grouped[model]
         epochs = sorted(epochs_by_model)
-        train_acc = np.asarray(
-            [[item["train_acc"] for item in epochs_by_model[e]] for e in epochs]
-        ) * 100.0
-        val_top1 = np.asarray(
-            [[item["val_top1"] for item in epochs_by_model[e]] for e in epochs]
-        ) * 100.0
+        train_acc = (
+            np.asarray(
+                [[item["train_acc"] for item in epochs_by_model[e]] for e in epochs]
+            )
+            * 100.0
+        )
+        val_top1 = (
+            np.asarray(
+                [[item["val_top1"] for item in epochs_by_model[e]] for e in epochs]
+            )
+            * 100.0
+        )
         train_loss = np.asarray(
             [[item["train_loss"] for item in epochs_by_model[e]] for e in epochs]
         )
@@ -273,7 +278,9 @@ def plot_training_curves(output_dir: Path) -> None:
 
         def mean_std(array: np.ndarray):
             return array.mean(axis=1), (
-                array.std(axis=1, ddof=1) if array.shape[1] > 1 else np.zeros(len(array))
+                array.std(axis=1, ddof=1)
+                if array.shape[1] > 1
+                else np.zeros(len(array))
             )
 
         for values, axis, style, alpha in [
@@ -294,8 +301,12 @@ def plot_training_curves(output_dir: Path) -> None:
     axes[1].set_xlabel("Epoch")
     axes[1].set_ylabel("Loss")
     style_handles = [
-        Line2D([0], [0], color="black", lw=1.5, linestyle="-", label="validation (solid)"),
-        Line2D([0], [0], color="black", lw=1.5, linestyle="--", label="training (dashed)"),
+        Line2D(
+            [0], [0], color="black", lw=1.5, linestyle="-", label="validation (solid)"
+        ),
+        Line2D(
+            [0], [0], color="black", lw=1.5, linestyle="--", label="training (dashed)"
+        ),
     ]
     axes[0].legend(handles=model_handles + style_handles, frameon=False, fontsize=7)
     for axis in axes:
@@ -318,7 +329,8 @@ def plot_batch_scaling(output_dir: Path) -> None:
     for row in rows:
         model = row["model"]
         throughput = [
-            to_float(row.get(f"throughput_b{int(batch)}_img_s")) for batch in batch_sizes
+            to_float(row.get(f"throughput_b{int(batch)}_img_s"))
+            for batch in batch_sizes
         ]
         latency = [
             to_float(row.get(f"latency_b{int(batch)}_ms_median"))
@@ -356,7 +368,7 @@ def plot_batch_scaling(output_dir: Path) -> None:
     save_figure(fig, "batch_scaling", output_dir)
 
 
-def load_class_names() -> List[str]:
+def load_class_names() -> list[str]:
     rows = read_csv_rows(ANALYSIS_DIR / "class_names.csv")
     if not rows:
         return []
@@ -391,7 +403,10 @@ def plot_confusion_matrices(output_dir: Path) -> None:
             ax.set_yticklabels(labels, fontsize=5)
         ax.set_xlabel("Predicted class")
         ax.set_ylabel("True class")
-        ax.set_title(f"{model_label(model)}: normalized confusion matrix\n(row-normalized; log colour scale)")
+        ax.set_title(
+            f"{model_label(model)}: normalized confusion matrix\n"
+            "(row-normalized; log colour scale)"
+        )
         colorbar = fig.colorbar(image, ax=ax, fraction=0.046, pad=0.04)
         colorbar.set_label("Prediction rate")
         fig.tight_layout()
@@ -405,8 +420,8 @@ def plot_per_class_accuracy(output_dir: Path) -> None:
         return
     analysis = read_json(ANALYSIS_DIR / "summary.json") or {}
     reference = analysis.get("reference_model", "efficientvim_mini")
-    grouped: Dict[str, Dict[int, tuple]] = defaultdict(dict)
-    class_names: Dict[int, str] = {}
+    grouped: dict[str, dict[int, tuple]] = defaultdict(dict)
+    class_names: dict[int, str] = {}
     for row in rows:
         class_id = int(row["class_id"])
         class_names[class_id] = row["class_name"]
@@ -478,8 +493,13 @@ def plot_class_deltas(output_dir: Path) -> None:
     ax.set_yticks(y)
     ax.set_yticklabels(labels, fontsize=7)
     ax.axvline(0, color="black", linewidth=0.8)
-    ax.set_xlabel(f"Accuracy difference (percentage points): {model_label(reference)} − {model_label(other)}")
-    ax.set_title(f"Largest per-class changes: {model_label(reference)} vs. {model_label(other)}")
+    ax.set_xlabel(
+        "Accuracy difference (percentage points): "
+        f"{model_label(reference)} − {model_label(other)}"
+    )
+    ax.set_title(
+        f"Largest per-class changes: {model_label(reference)} vs. {model_label(other)}"
+    )
     style_axes(ax)
     fig.tight_layout()
     save_figure(fig, "class_deltas", output_dir)

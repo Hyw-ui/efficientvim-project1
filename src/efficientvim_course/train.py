@@ -6,29 +6,21 @@ import argparse
 import json
 import math
 import random
-import sys
 import time
-from contextlib import nullcontext
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any
 
 import numpy as np
 import torch
 import torch.nn as nn
 import yaml
 
-# 同时支持直接运行脚本和作为包导入。
-if __package__ in (None, ""):
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from data import build_dataloaders, build_datasets
-    from models import build_model
-else:
-    from .data import build_dataloaders, build_datasets
-    from .models import build_model
+from .data import build_dataloaders, build_datasets
+from .models import build_model
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-DEFAULTS: Dict[str, Any] = {
+DEFAULTS: dict[str, Any] = {
     "experiment": {"name": "experiment", "output": "results"},
     "data": {
         "root": "data",
@@ -57,7 +49,7 @@ DEFAULTS: Dict[str, Any] = {
 }
 
 
-def deep_update(base: Dict[str, Any], update: Dict[str, Any]) -> Dict[str, Any]:
+def deep_update(base: dict[str, Any], update: dict[str, Any]) -> dict[str, Any]:
     result = dict(base)
     for key, value in update.items():
         if isinstance(value, dict) and isinstance(result.get(key), dict):
@@ -87,7 +79,7 @@ def append_log(path: Path, message: str) -> None:
         handle.write(message + "\n")
 
 
-def build_optimizer(model: nn.Module, cfg: Dict[str, Any]) -> torch.optim.Optimizer:
+def build_optimizer(model: nn.Module, cfg: dict[str, Any]) -> torch.optim.Optimizer:
     name = str(cfg["optimizer"]).lower()
     if name == "adamw":
         return torch.optim.AdamW(
@@ -107,7 +99,10 @@ def build_optimizer(model: nn.Module, cfg: Dict[str, Any]) -> torch.optim.Optimi
 
 
 def build_scheduler(
-    optimizer: torch.optim.Optimizer, epochs: int, warmup_epochs: int, min_lr_ratio: float
+    optimizer: torch.optim.Optimizer,
+    epochs: int,
+    warmup_epochs: int,
+    min_lr_ratio: float,
 ) -> torch.optim.lr_scheduler.LambdaLR:
     warmup_epochs = max(0, min(int(warmup_epochs), int(epochs)))
 
@@ -127,12 +122,12 @@ def train_one_epoch(
     loader,
     criterion: nn.Module,
     optimizer: torch.optim.Optimizer,
-    scaler: Optional[Any],
+    scaler: Any | None,
     device: torch.device,
     amp: bool,
-    max_batches: Optional[int] = None,
-    grad_clip: Optional[float] = None,
-) -> Dict[str, float]:
+    max_batches: int | None = None,
+    grad_clip: float | None = None,
+) -> dict[str, float]:
     model.train()
     total_loss = 0.0
     total_correct = 0
@@ -182,8 +177,8 @@ def evaluate(
     criterion: nn.Module,
     device: torch.device,
     amp: bool,
-    max_batches: Optional[int] = None,
-) -> Dict[str, float]:
+    max_batches: int | None = None,
+) -> dict[str, float]:
     model.eval()
     total_loss = 0.0
     top1_correct = 0
@@ -250,7 +245,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--data-root", default=None)
     parser.add_argument("--num-workers", type=int, default=None)
-    parser.add_argument("--fake-data", action="store_true", help="use random 32x32 data")
+    parser.add_argument(
+        "--fake-data", action="store_true", help="use random 32x32 data"
+    )
     parser.add_argument("--max-train-batches", type=int, default=None)
     parser.add_argument("--max-val-batches", type=int, default=None)
     parser.add_argument("--output", default=None, help="output root")
@@ -263,7 +260,7 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
     config_path = Path(args.config)
-    with open(config_path, "r", encoding="utf-8") as handle:
+    with open(config_path, encoding="utf-8") as handle:
         config = yaml.safe_load(handle) or {}
     cfg = deep_update(DEFAULTS, config)
 
@@ -405,7 +402,8 @@ def main() -> None:
         append_log(
             log_path,
             f"epoch {epoch + 1}/{epochs} lr={lr:.6g} "
-            f"train_loss={train_metrics['loss']:.4f} train_acc={train_metrics['acc']:.4f} "
+            f"train_loss={train_metrics['loss']:.4f} "
+            f"train_acc={train_metrics['acc']:.4f} "
             f"val_loss={val_metrics['loss']:.4f} val_top1={val_metrics['top1']:.4f} "
             f"val_top5={val_metrics['top5']:.4f}",
         )

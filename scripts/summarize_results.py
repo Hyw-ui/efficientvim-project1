@@ -3,12 +3,13 @@
 
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import statistics
 from collections import defaultdict
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 RESULTS_DIR = PROJECT_ROOT / "results"
@@ -21,7 +22,7 @@ MODEL_ORDER = [
 ]
 
 
-def mean_std(values: List[float]) -> tuple[float, float]:
+def mean_std(values: list[float]) -> tuple[float, float]:
     if not values:
         return 0.0, 0.0
     mean = statistics.mean(values)
@@ -29,7 +30,7 @@ def mean_std(values: List[float]) -> tuple[float, float]:
     return mean, std
 
 
-def load_efficiency() -> Dict[str, Dict[str, Any]]:
+def load_efficiency() -> dict[str, dict[str, Any]]:
     path = RESULTS_DIR / "efficiency" / "efficiency.json"
     if not path.exists():
         return {}
@@ -45,12 +46,15 @@ def md_number(value: Any, spec: str = ".2f") -> str:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="汇总主实验结果并生成 CSV/Markdown")
+    parser.parse_args()
+
     summaries = sorted(MAIN_DIR.glob("*/seed*/summary.json"))
     if not summaries:
         raise SystemExit(f"No summaries found under {MAIN_DIR}")
 
-    grouped: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
-    curve_rows: List[Dict[str, Any]] = []
+    grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    curve_rows: list[dict[str, Any]] = []
 
     for summary_path in summaries:
         summary = json.loads(summary_path.read_text(encoding="utf-8"))
@@ -75,7 +79,8 @@ def main() -> None:
                 "epoch_time": statistics.mean(epoch_times) if epoch_times else 0.0,
                 "final_train_acc": float(last["train"]["acc"]),
                 "final_val_top1": float(last["val"]["top1"]),
-                "best_epoch": max(metrics, key=lambda row: row["val"]["top1"])["epoch"] + 1,
+                "best_epoch": max(metrics, key=lambda row: row["val"]["top1"])["epoch"]
+                + 1,
                 "num_epochs": len(metrics),
             }
         )
@@ -127,14 +132,14 @@ def main() -> None:
                 "final_val_top1_mean_pct": round(final_val_mean * 100, 2),
                 "latency_b1_ms_median": eff.get("latency_b1_ms_median", ""),
                 "throughput_b128_img_s": eff.get("throughput_b128_img_s", ""),
-                "peak_training_mem_b128_mb": eff.get(
-                    "peak_training_mem_b128_mb", ""
-                ),
+                "peak_training_mem_b128_mb": eff.get("peak_training_mem_b128_mb", ""),
             }
         )
 
     fieldnames = list(table_rows[0].keys())
-    with open(RESULTS_DIR / "main_results.csv", "w", newline="", encoding="utf-8") as handle:
+    with open(
+        RESULTS_DIR / "main_results.csv", "w", newline="", encoding="utf-8"
+    ) as handle:
         writer = csv.DictWriter(handle, fieldnames=fieldnames)
         writer.writeheader()
         writer.writerows(table_rows)

@@ -7,15 +7,15 @@ import torch
 import torch.nn.functional as F
 from PIL import Image
 
-from src.data import (
+from efficientvim_course.data import (
     build_dataloaders,
     build_datasets,
     build_transform,
     load_or_create_split,
     make_stratified_split,
 )
-from src.models import ConvLocalMixer, build_model
-from src.train import train_one_epoch
+from efficientvim_course.models import ConvLocalMixer, build_model
+from efficientvim_course.train import train_one_epoch
 
 
 def test_stratified_split_is_exact_and_disjoint():
