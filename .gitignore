@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.idea/
+data/cifar-100-python/
+results/**/*.pth
+results/analysis/predictions/
+paper/

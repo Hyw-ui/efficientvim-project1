@@ -1,0 +1,25 @@
+experiment:
+  name: smoke
+  output: results
+
+data:
+  root: data
+  num_classes: 100
+  val_ratio: 0.1
+  split_seed: 42
+  batch_size: 32
+  num_workers: 0
+
+model: resnet18
+
+train:
+  epochs: 1
+  seed: 0
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.05
+  label_smoothing: 0.0
+  warmup_epochs: 0
+  min_lr_ratio: 0.0
+  grad_clip: 1.0
+  amp: false

@@ -1,0 +1,25 @@
+experiment:
+  name: cifar100
+  output: results
+data:
+  root: data
+  num_classes: 100
+  val_ratio: 0.1
+  split_seed: 42
+  split_file: data/splits/cifar100_val10_seed42.json
+  batch_size: 128
+  num_workers: 4
+model: efficientvim_mini
+train:
+  epochs: 100
+  seed: 1
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.05
+  momentum: 0.9
+  nesterov: true
+  label_smoothing: 0.1
+  warmup_epochs: 5
+  min_lr_ratio: 0.0
+  grad_clip: 1.0
+  amp: false

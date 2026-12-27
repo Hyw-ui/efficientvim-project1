@@ -1,0 +1,44 @@
+{
+  "run_dir": "F:\\EfficientVim实验\\project1\\results\\cifar100\\mobilenet_v3_small\\seed0",
+  "model": "mobilenet_v3_small",
+  "seed": 0,
+  "parameters": 1620356,
+  "best_val_top1": 0.4528,
+  "test": {
+    "loss": 2.7020300121307375,
+    "top1": 0.4424,
+    "top5": 0.7335,
+    "seconds": 11.74071389999881
+  },
+  "checkpoint": "F:\\EfficientVim实验\\project1\\results\\cifar100\\mobilenet_v3_small\\seed0\\best.pth",
+  "config": {
+    "experiment": {
+      "name": "cifar100",
+      "output": "results"
+    },
+    "data": {
+      "root": "data",
+      "num_classes": 100,
+      "val_ratio": 0.1,
+      "split_seed": 42,
+      "split_file": "data/splits/cifar100_val10_seed42.json",
+      "batch_size": 128,
+      "num_workers": 4
+    },
+    "model": "mobilenet_v3_small",
+    "train": {
+      "epochs": 100,
+      "seed": 0,
+      "optimizer": "adamw",
+      "lr": 0.001,
+      "weight_decay": 0.05,
+      "momentum": 0.9,
+      "nesterov": true,
+      "label_smoothing": 0.1,
+      "warmup_epochs": 5,
+      "min_lr_ratio": 0.0,
+      "grad_clip": 1.0,
+      "amp": false
+    }
+  }
+}

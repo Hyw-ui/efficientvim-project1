@@ -1,0 +1,860 @@
+{
+  "generated_at": "2026-12-26T23:56:18+08:00",
+  "protocol": {
+    "split": "official CIFAR-100 test split (10000 images)",
+    "checkpoint": "validation-selected best.pth per run",
+    "test_used_for_model_selection": false,
+    "note": "Test split is used only for final reporting analysis."
+  },
+  "reference_model": "efficientvim_mini",
+  "strongest_baseline": "resnet18",
+  "models": {
+    "resnet18": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "n_seeds": 3,
+      "test_top1_mean": 0.5674,
+      "test_top1_std": 0.0014,
+      "best_val_top1_mean": 0.569,
+      "worst_classes": [
+        {
+          "class_id": 72,
+          "class_name": "seal",
+          "mean_accuracy": 0.223333
+        },
+        {
+          "class_id": 55,
+          "class_name": "otter",
+          "mean_accuracy": 0.226667
+        },
+        {
+          "class_id": 98,
+          "class_name": "woman",
+          "mean_accuracy": 0.28
+        },
+        {
+          "class_id": 46,
+          "class_name": "man",
+          "mean_accuracy": 0.286667
+        },
+        {
+          "class_id": 44,
+          "class_name": "lizard",
+          "mean_accuracy": 0.3
+        },
+        {
+          "class_id": 93,
+          "class_name": "turtle",
+          "mean_accuracy": 0.3
+        },
+        {
+          "class_id": 3,
+          "class_name": "bear",
+          "mean_accuracy": 0.31
+        },
+        {
+          "class_id": 64,
+          "class_name": "possum",
+          "mean_accuracy": 0.32
+        },
+        {
+          "class_id": 80,
+          "class_name": "squirrel",
+          "mean_accuracy": 0.323333
+        },
+        {
+          "class_id": 10,
+          "class_name": "bowl",
+          "mean_accuracy": 0.336667
+        }
+      ],
+      "top_confusions": [
+        {
+          "model": "resnet18",
+          "rank": 1,
+          "true_id": 47,
+          "true_name": "maple_tree",
+          "pred_id": 52,
+          "pred_name": "oak_tree",
+          "count_all_seeds": 64,
+          "mean_count": 21.3333,
+          "rate_of_true_class": 0.213333
+        },
+        {
+          "model": "resnet18",
+          "rank": 2,
+          "true_id": 98,
+          "true_name": "woman",
+          "pred_id": 35,
+          "pred_name": "girl",
+          "count_all_seeds": 63,
+          "mean_count": 21.0,
+          "rate_of_true_class": 0.21
+        },
+        {
+          "model": "resnet18",
+          "rank": 3,
+          "true_id": 61,
+          "true_name": "plate",
+          "pred_id": 22,
+          "pred_name": "clock",
+          "count_all_seeds": 46,
+          "mean_count": 15.3333,
+          "rate_of_true_class": 0.153333
+        },
+        {
+          "model": "resnet18",
+          "rank": 4,
+          "true_id": 96,
+          "true_name": "willow_tree",
+          "pred_id": 47,
+          "pred_name": "maple_tree",
+          "count_all_seeds": 42,
+          "mean_count": 14.0,
+          "rate_of_true_class": 0.14
+        },
+        {
+          "model": "resnet18",
+          "rank": 5,
+          "true_id": 11,
+          "true_name": "boy",
+          "pred_id": 35,
+          "pred_name": "girl",
+          "count_all_seeds": 42,
+          "mean_count": 14.0,
+          "rate_of_true_class": 0.14
+        },
+        {
+          "model": "resnet18",
+          "rank": 6,
+          "true_id": 52,
+          "true_name": "oak_tree",
+          "pred_id": 47,
+          "pred_name": "maple_tree",
+          "count_all_seeds": 41,
+          "mean_count": 13.6667,
+          "rate_of_true_class": 0.136667
+        },
+        {
+          "model": "resnet18",
+          "rank": 7,
+          "true_id": 2,
+          "true_name": "baby",
+          "pred_id": 35,
+          "pred_name": "girl",
+          "count_all_seeds": 40,
+          "mean_count": 13.3333,
+          "rate_of_true_class": 0.133333
+        },
+        {
+          "model": "resnet18",
+          "rank": 8,
+          "true_id": 35,
+          "true_name": "girl",
+          "pred_id": 2,
+          "pred_name": "baby",
+          "count_all_seeds": 39,
+          "mean_count": 13.0,
+          "rate_of_true_class": 0.13
+        },
+        {
+          "model": "resnet18",
+          "rank": 9,
+          "true_id": 59,
+          "true_name": "pine_tree",
+          "pred_id": 52,
+          "pred_name": "oak_tree",
+          "count_all_seeds": 38,
+          "mean_count": 12.6667,
+          "rate_of_true_class": 0.126667
+        },
+        {
+          "model": "resnet18",
+          "rank": 10,
+          "true_id": 35,
+          "true_name": "girl",
+          "pred_id": 98,
+          "pred_name": "woman",
+          "count_all_seeds": 37,
+          "mean_count": 12.3333,
+          "rate_of_true_class": 0.123333
+        }
+      ]
+    },
+    "mobilenet_v3_small": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "n_seeds": 3,
+      "test_top1_mean": 0.4392,
+      "test_top1_std": 0.002835,
+      "best_val_top1_mean": 0.449467,
+      "worst_classes": [
+        {
+          "class_id": 55,
+          "class_name": "otter",
+          "mean_accuracy": 0.143333
+        },
+        {
+          "class_id": 10,
+          "class_name": "bowl",
+          "mean_accuracy": 0.163333
+        },
+        {
+          "class_id": 72,
+          "class_name": "seal",
+          "mean_accuracy": 0.17
+        },
+        {
+          "class_id": 64,
+          "class_name": "possum",
+          "mean_accuracy": 0.2
+        },
+        {
+          "class_id": 44,
+          "class_name": "lizard",
+          "mean_accuracy": 0.203333
+        },
+        {
+          "class_id": 35,
+          "class_name": "girl",
+          "mean_accuracy": 0.216667
+        },
+        {
+          "class_id": 3,
+          "class_name": "bear",
+          "mean_accuracy": 0.22
+        },
+        {
+          "class_id": 11,
+          "class_name": "boy",
+          "mean_accuracy": 0.24
+        },
+        {
+          "class_id": 38,
+          "class_name": "kangaroo",
+          "mean_accuracy": 0.243333
+        },
+        {
+          "class_id": 80,
+          "class_name": "squirrel",
+          "mean_accuracy": 0.246667
+        }
+      ],
+      "top_confusions": [
+        {
+          "model": "mobilenet_v3_small",
+          "rank": 1,
+          "true_id": 47,
+          "true_name": "maple_tree",
+          "pred_id": 52,
+          "pred_name": "oak_tree",
+          "count_all_seeds": 70,
+          "mean_count": 23.3333,
+          "rate_of_true_class": 0.233333
+        },
+        {
+          "model": "mobilenet_v3_small",
+          "rank": 2,
+          "true_id": 98,
+          "true_name": "woman",
+          "pred_id": 35,
+          "pred_name": "girl",
+          "count_all_seeds": 41,
+          "mean_count": 13.6667,
+          "rate_of_true_class": 0.136667
+        },
+        {
+          "model": "mobilenet_v3_small",
+          "rank": 3,
+          "true_id": 35,
+          "true_name": "girl",
+          "pred_id": 98,
+          "pred_name": "woman",
+          "count_all_seeds": 41,
+          "mean_count": 13.6667,
+          "rate_of_true_class": 0.136667
+        },
+        {
+          "model": "mobilenet_v3_small",
+          "rank": 4,
+          "true_id": 35,
+          "true_name": "girl",
+          "pred_id": 2,
+          "pred_name": "baby",
+          "count_all_seeds": 41,
+          "mean_count": 13.6667,
+          "rate_of_true_class": 0.136667
+        },
+        {
+          "model": "mobilenet_v3_small",
+          "rank": 5,
+          "true_id": 13,
+          "true_name": "bus",
+          "pred_id": 81,
+          "pred_name": "streetcar",
+          "count_all_seeds": 41,
+          "mean_count": 13.6667,
+          "rate_of_true_class": 0.136667
+        },
+        {
+          "model": "mobilenet_v3_small",
+          "rank": 6,
+          "true_id": 96,
+          "true_name": "willow_tree",
+          "pred_id": 47,
+          "pred_name": "maple_tree",
+          "count_all_seeds": 40,
+          "mean_count": 13.3333,
+          "rate_of_true_class": 0.133333
+        },
+        {
+          "model": "mobilenet_v3_small",
+          "rank": 7,
+          "true_id": 92,
+          "true_name": "tulip",
+          "pred_id": 62,
+          "pred_name": "poppy",
+          "count_all_seeds": 39,
+          "mean_count": 13.0,
+          "rate_of_true_class": 0.13
+        },
+        {
+          "model": "mobilenet_v3_small",
+          "rank": 8,
+          "true_id": 61,
+          "true_name": "plate",
+          "pred_id": 22,
+          "pred_name": "clock",
+          "count_all_seeds": 39,
+          "mean_count": 13.0,
+          "rate_of_true_class": 0.13
+        },
+        {
+          "model": "mobilenet_v3_small",
+          "rank": 9,
+          "true_id": 59,
+          "true_name": "pine_tree",
+          "pred_id": 52,
+          "pred_name": "oak_tree",
+          "count_all_seeds": 39,
+          "mean_count": 13.0,
+          "rate_of_true_class": 0.13
+        },
+        {
+          "model": "mobilenet_v3_small",
+          "rank": 10,
+          "true_id": 2,
+          "true_name": "baby",
+          "pred_id": 35,
+          "pred_name": "girl",
+          "count_all_seeds": 39,
+          "mean_count": 13.0,
+          "rate_of_true_class": 0.13
+        }
+      ]
+    },
+    "efficientvim_mini": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "n_seeds": 3,
+      "test_top1_mean": 0.480967,
+      "test_top1_std": 0.010625,
+      "best_val_top1_mean": 0.483733,
+      "worst_classes": [
+        {
+          "class_id": 72,
+          "class_name": "seal",
+          "mean_accuracy": 0.17
+        },
+        {
+          "class_id": 55,
+          "class_name": "otter",
+          "mean_accuracy": 0.193333
+        },
+        {
+          "class_id": 10,
+          "class_name": "bowl",
+          "mean_accuracy": 0.196667
+        },
+        {
+          "class_id": 64,
+          "class_name": "possum",
+          "mean_accuracy": 0.213333
+        },
+        {
+          "class_id": 98,
+          "class_name": "woman",
+          "mean_accuracy": 0.223333
+        },
+        {
+          "class_id": 3,
+          "class_name": "bear",
+          "mean_accuracy": 0.233333
+        },
+        {
+          "class_id": 35,
+          "class_name": "girl",
+          "mean_accuracy": 0.246667
+        },
+        {
+          "class_id": 46,
+          "class_name": "man",
+          "mean_accuracy": 0.246667
+        },
+        {
+          "class_id": 44,
+          "class_name": "lizard",
+          "mean_accuracy": 0.256667
+        },
+        {
+          "class_id": 50,
+          "class_name": "mouse",
+          "mean_accuracy": 0.263333
+        }
+      ],
+      "top_confusions": [
+        {
+          "model": "efficientvim_mini",
+          "rank": 1,
+          "true_id": 47,
+          "true_name": "maple_tree",
+          "pred_id": 52,
+          "pred_name": "oak_tree",
+          "count_all_seeds": 69,
+          "mean_count": 23.0,
+          "rate_of_true_class": 0.23
+        },
+        {
+          "model": "efficientvim_mini",
+          "rank": 2,
+          "true_id": 61,
+          "true_name": "plate",
+          "pred_id": 22,
+          "pred_name": "clock",
+          "count_all_seeds": 58,
+          "mean_count": 19.3333,
+          "rate_of_true_class": 0.193333
+        },
+        {
+          "model": "efficientvim_mini",
+          "rank": 3,
+          "true_id": 59,
+          "true_name": "pine_tree",
+          "pred_id": 52,
+          "pred_name": "oak_tree",
+          "count_all_seeds": 45,
+          "mean_count": 15.0,
+          "rate_of_true_class": 0.15
+        },
+        {
+          "model": "efficientvim_mini",
+          "rank": 4,
+          "true_id": 35,
+          "true_name": "girl",
+          "pred_id": 11,
+          "pred_name": "boy",
+          "count_all_seeds": 43,
+          "mean_count": 14.3333,
+          "rate_of_true_class": 0.143333
+        },
+        {
+          "model": "efficientvim_mini",
+          "rank": 5,
+          "true_id": 98,
+          "true_name": "woman",
+          "pred_id": 35,
+          "pred_name": "girl",
+          "count_all_seeds": 41,
+          "mean_count": 13.6667,
+          "rate_of_true_class": 0.136667
+        },
+        {
+          "model": "efficientvim_mini",
+          "rank": 6,
+          "true_id": 92,
+          "true_name": "tulip",
+          "pred_id": 70,
+          "pred_name": "rose",
+          "count_all_seeds": 41,
+          "mean_count": 13.6667,
+          "rate_of_true_class": 0.136667
+        },
+        {
+          "model": "efficientvim_mini",
+          "rank": 7,
+          "true_id": 52,
+          "true_name": "oak_tree",
+          "pred_id": 47,
+          "pred_name": "maple_tree",
+          "count_all_seeds": 40,
+          "mean_count": 13.3333,
+          "rate_of_true_class": 0.133333
+        },
+        {
+          "model": "efficientvim_mini",
+          "rank": 8,
+          "true_id": 35,
+          "true_name": "girl",
+          "pred_id": 98,
+          "pred_name": "woman",
+          "count_all_seeds": 40,
+          "mean_count": 13.3333,
+          "rate_of_true_class": 0.133333
+        },
+        {
+          "model": "efficientvim_mini",
+          "rank": 9,
+          "true_id": 96,
+          "true_name": "willow_tree",
+          "pred_id": 47,
+          "pred_name": "maple_tree",
+          "count_all_seeds": 39,
+          "mean_count": 13.0,
+          "rate_of_true_class": 0.13
+        },
+        {
+          "model": "efficientvim_mini",
+          "rank": 10,
+          "true_id": 47,
+          "true_name": "maple_tree",
+          "pred_id": 96,
+          "pred_name": "willow_tree",
+          "count_all_seeds": 39,
+          "mean_count": 13.0,
+          "rate_of_true_class": 0.13
+        }
+      ]
+    },
+    "efficientvim_mini_conv": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "n_seeds": 3,
+      "test_top1_mean": 0.489367,
+      "test_top1_std": 0.007529,
+      "best_val_top1_mean": 0.4904,
+      "worst_classes": [
+        {
+          "class_id": 72,
+          "class_name": "seal",
+          "mean_accuracy": 0.163333
+        },
+        {
+          "class_id": 55,
+          "class_name": "otter",
+          "mean_accuracy": 0.183333
+        },
+        {
+          "class_id": 3,
+          "class_name": "bear",
+          "mean_accuracy": 0.206667
+        },
+        {
+          "class_id": 44,
+          "class_name": "lizard",
+          "mean_accuracy": 0.216667
+        },
+        {
+          "class_id": 10,
+          "class_name": "bowl",
+          "mean_accuracy": 0.226667
+        },
+        {
+          "class_id": 64,
+          "class_name": "possum",
+          "mean_accuracy": 0.226667
+        },
+        {
+          "class_id": 98,
+          "class_name": "woman",
+          "mean_accuracy": 0.233333
+        },
+        {
+          "class_id": 46,
+          "class_name": "man",
+          "mean_accuracy": 0.25
+        },
+        {
+          "class_id": 35,
+          "class_name": "girl",
+          "mean_accuracy": 0.26
+        },
+        {
+          "class_id": 50,
+          "class_name": "mouse",
+          "mean_accuracy": 0.273333
+        }
+      ],
+      "top_confusions": [
+        {
+          "model": "efficientvim_mini_conv",
+          "rank": 1,
+          "true_id": 47,
+          "true_name": "maple_tree",
+          "pred_id": 52,
+          "pred_name": "oak_tree",
+          "count_all_seeds": 64,
+          "mean_count": 21.3333,
+          "rate_of_true_class": 0.213333
+        },
+        {
+          "model": "efficientvim_mini_conv",
+          "rank": 2,
+          "true_id": 61,
+          "true_name": "plate",
+          "pred_id": 22,
+          "pred_name": "clock",
+          "count_all_seeds": 52,
+          "mean_count": 17.3333,
+          "rate_of_true_class": 0.173333
+        },
+        {
+          "model": "efficientvim_mini_conv",
+          "rank": 3,
+          "true_id": 96,
+          "true_name": "willow_tree",
+          "pred_id": 47,
+          "pred_name": "maple_tree",
+          "count_all_seeds": 51,
+          "mean_count": 17.0,
+          "rate_of_true_class": 0.17
+        },
+        {
+          "model": "efficientvim_mini_conv",
+          "rank": 4,
+          "true_id": 35,
+          "true_name": "girl",
+          "pred_id": 11,
+          "pred_name": "boy",
+          "count_all_seeds": 44,
+          "mean_count": 14.6667,
+          "rate_of_true_class": 0.146667
+        },
+        {
+          "model": "efficientvim_mini_conv",
+          "rank": 5,
+          "true_id": 11,
+          "true_name": "boy",
+          "pred_id": 35,
+          "pred_name": "girl",
+          "count_all_seeds": 44,
+          "mean_count": 14.6667,
+          "rate_of_true_class": 0.146667
+        },
+        {
+          "model": "efficientvim_mini_conv",
+          "rank": 6,
+          "true_id": 52,
+          "true_name": "oak_tree",
+          "pred_id": 47,
+          "pred_name": "maple_tree",
+          "count_all_seeds": 43,
+          "mean_count": 14.3333,
+          "rate_of_true_class": 0.143333
+        },
+        {
+          "model": "efficientvim_mini_conv",
+          "rank": 7,
+          "true_id": 98,
+          "true_name": "woman",
+          "pred_id": 35,
+          "pred_name": "girl",
+          "count_all_seeds": 41,
+          "mean_count": 13.6667,
+          "rate_of_true_class": 0.136667
+        },
+        {
+          "model": "efficientvim_mini_conv",
+          "rank": 8,
+          "true_id": 30,
+          "true_name": "dolphin",
+          "pred_id": 95,
+          "pred_name": "whale",
+          "count_all_seeds": 40,
+          "mean_count": 13.3333,
+          "rate_of_true_class": 0.133333
+        },
+        {
+          "model": "efficientvim_mini_conv",
+          "rank": 9,
+          "true_id": 35,
+          "true_name": "girl",
+          "pred_id": 2,
+          "pred_name": "baby",
+          "count_all_seeds": 39,
+          "mean_count": 13.0,
+          "rate_of_true_class": 0.13
+        },
+        {
+          "model": "efficientvim_mini_conv",
+          "rank": 10,
+          "true_id": 81,
+          "true_name": "streetcar",
+          "pred_id": 13,
+          "pred_name": "bus",
+          "count_all_seeds": 37,
+          "mean_count": 12.3333,
+          "rate_of_true_class": 0.123333
+        }
+      ]
+    }
+  },
+  "delta_vs_strongest_baseline": {
+    "other_model": "resnet18",
+    "largest_gains": [
+      {
+        "class_id": 73,
+        "class_name": "shark",
+        "reference_mean": 0.42,
+        "other_mean": 0.386667,
+        "delta": 0.033333
+      },
+      {
+        "class_id": 71,
+        "class_name": "sea",
+        "reference_mean": 0.743333,
+        "other_mean": 0.726667,
+        "delta": 0.016667
+      },
+      {
+        "class_id": 93,
+        "class_name": "turtle",
+        "reference_mean": 0.313333,
+        "other_mean": 0.3,
+        "delta": 0.013333
+      },
+      {
+        "class_id": 52,
+        "class_name": "oak_tree",
+        "reference_mean": 0.66,
+        "other_mean": 0.666667,
+        "delta": -0.006667
+      },
+      {
+        "class_id": 94,
+        "class_name": "wardrobe",
+        "reference_mean": 0.816667,
+        "other_mean": 0.826667,
+        "delta": -0.01
+      },
+      {
+        "class_id": 0,
+        "class_name": "apple",
+        "reference_mean": 0.783333,
+        "other_mean": 0.8,
+        "delta": -0.016667
+      },
+      {
+        "class_id": 2,
+        "class_name": "baby",
+        "reference_mean": 0.403333,
+        "other_mean": 0.423333,
+        "delta": -0.02
+      },
+      {
+        "class_id": 24,
+        "class_name": "cockroach",
+        "reference_mean": 0.716667,
+        "other_mean": 0.743333,
+        "delta": -0.026667
+      },
+      {
+        "class_id": 95,
+        "class_name": "whale",
+        "reference_mean": 0.62,
+        "other_mean": 0.646667,
+        "delta": -0.026667
+      },
+      {
+        "class_id": 43,
+        "class_name": "lion",
+        "reference_mean": 0.58,
+        "other_mean": 0.61,
+        "delta": -0.03
+      }
+    ],
+    "largest_losses": [
+      {
+        "class_id": 5,
+        "class_name": "bed",
+        "reference_mean": 0.4,
+        "other_mean": 0.606667,
+        "delta": -0.206667
+      },
+      {
+        "class_id": 90,
+        "class_name": "train",
+        "reference_mean": 0.486667,
+        "other_mean": 0.666667,
+        "delta": -0.18
+      },
+      {
+        "class_id": 66,
+        "class_name": "raccoon",
+        "reference_mean": 0.33,
+        "other_mean": 0.506667,
+        "delta": -0.176667
+      },
+      {
+        "class_id": 59,
+        "class_name": "pine_tree",
+        "reference_mean": 0.41,
+        "other_mean": 0.586667,
+        "delta": -0.176667
+      },
+      {
+        "class_id": 26,
+        "class_name": "crab",
+        "reference_mean": 0.306667,
+        "other_mean": 0.48,
+        "delta": -0.173333
+      },
+      {
+        "class_id": 79,
+        "class_name": "spider",
+        "reference_mean": 0.4,
+        "other_mean": 0.57,
+        "delta": -0.17
+      },
+      {
+        "class_id": 37,
+        "class_name": "house",
+        "reference_mean": 0.376667,
+        "other_mean": 0.543333,
+        "delta": -0.166667
+      },
+      {
+        "class_id": 56,
+        "class_name": "palm_tree",
+        "reference_mean": 0.646667,
+        "other_mean": 0.81,
+        "delta": -0.163333
+      },
+      {
+        "class_id": 81,
+        "class_name": "streetcar",
+        "reference_mean": 0.446667,
+        "other_mean": 0.603333,
+        "delta": -0.156667
+      },
+      {
+        "class_id": 51,
+        "class_name": "mushroom",
+        "reference_mean": 0.463333,
+        "other_mean": 0.61,
+        "delta": -0.146667
+      }
+    ]
+  }
+}

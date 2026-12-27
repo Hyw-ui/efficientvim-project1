@@ -1,0 +1,44 @@
+{
+  "run_dir": "F:\\EfficientVim实验\\project1\\results\\cifar100\\efficientvim_mini_conv\\seed2",
+  "model": "efficientvim_mini_conv",
+  "seed": 2,
+  "parameters": 1494402,
+  "best_val_top1": 0.49,
+  "test": {
+    "loss": 2.786269821166992,
+    "top1": 0.4807,
+    "top5": 0.7011,
+    "seconds": 16.47957579998183
+  },
+  "checkpoint": "F:\\EfficientVim实验\\project1\\results\\cifar100\\efficientvim_mini_conv\\seed2\\best.pth",
+  "config": {
+    "experiment": {
+      "name": "cifar100",
+      "output": "results"
+    },
+    "data": {
+      "root": "data",
+      "num_classes": 100,
+      "val_ratio": 0.1,
+      "split_seed": 42,
+      "split_file": "data/splits/cifar100_val10_seed42.json",
+      "batch_size": 128,
+      "num_workers": 4
+    },
+    "model": "efficientvim_mini_conv",
+    "train": {
+      "epochs": 100,
+      "seed": 2,
+      "optimizer": "adamw",
+      "lr": 0.001,
+      "weight_decay": 0.05,
+      "momentum": 0.9,
+      "nesterov": true,
+      "label_smoothing": 0.1,
+      "warmup_epochs": 5,
+      "min_lr_ratio": 0.0,
+      "grad_clip": 1.0,
+      "amp": false
+    }
+  }
+}
