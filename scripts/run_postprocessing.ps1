@@ -3,8 +3,7 @@
 $ErrorActionPreference = "Stop"
 
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
-$WorkspaceRoot = Split-Path -Parent $ProjectRoot
-$Python = Join-Path $WorkspaceRoot "EfficientViM-main\.venv\Scripts\python.exe"
+$Python = Join-Path $ProjectRoot ".venv\Scripts\python.exe"
 
 if (-not (Test-Path -LiteralPath $Python)) {
     throw "Python not found: $Python"

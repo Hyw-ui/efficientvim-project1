@@ -1,9 +1,38 @@
-.venv/
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Environments and tools
+.venv/
 .pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 .idea/
+.vscode/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Data and generated artifacts
 data/cifar-100-python/
+data/cifar-100-python.tar.gz
 results/**/*.pth
 results/analysis/predictions/
-paper/
+results/smoke/
+runs/
+outputs/
+artifacts/
+*.pth
+*.pt
+*.ckpt
+
+# Notebook checkpoints and OS files
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db

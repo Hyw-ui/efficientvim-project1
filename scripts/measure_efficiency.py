@@ -8,21 +8,18 @@ import csv
 import gc
 import json
 import statistics
-import sys
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 import numpy as np
 import torch
 import torch.nn as nn
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
+from efficientvim_course.models import build_model
 
-from src.models import build_model  # noqa: E402
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 DEFAULT_MODELS = [
     "resnet18",
@@ -135,7 +132,7 @@ def count_parameters(model: nn.Module) -> int:
     return sum(p.numel() for p in model.parameters() if p.requires_grad)
 
 
-def count_flops(model: nn.Module, device: torch.device) -> Dict[str, Any]:
+def count_flops(model: nn.Module, device: torch.device) -> dict[str, Any]:
     """返回 FLOPs（百万）、分项统计和未计入算子。"""
     try:
         from fvcore.nn import flop_count
@@ -168,7 +165,7 @@ def benchmark_latency(
     warmup: int = WARMUP_ITERS,
     iters: int = 100,
     repeats: int = BENCHMARK_REPEATS,
-) -> Dict[str, float]:
+) -> dict[str, float]:
     """测量延迟（CUDA event）中位数、p95 和吞吐。"""
     model.eval()
     x = torch.randn(batch_size, *INPUT_SHAPE, device=device)
@@ -188,7 +185,7 @@ def benchmark_latency(
                 ends[i].record()
             sync(device)
             latencies = [
-                start.elapsed_time(end) for start, end in zip(starts, ends)
+                start.elapsed_time(end) for start, end in zip(starts, ends, strict=True)
             ]
             median_ms.append(float(np.median(latencies)))
             p95_ms.append(float(np.percentile(latencies, 95)))
@@ -255,11 +252,11 @@ def peak_training_memory_mb(model_name: str, device: torch.device) -> float:
     return float(peak / (1024**2))
 
 
-def collect_training_time(model_name: str) -> Dict[str, Optional[float]]:
+def collect_training_time(model_name: str) -> dict[str, float | None]:
     """从 metrics.jsonl 汇总每个种子的训练时间（去掉首 epoch）。"""
     model_dir = PROJECT_ROOT / "results" / "cifar100" / model_name
-    per_seed: List[float] = []
-    totals: List[float] = []
+    per_seed: list[float] = []
+    totals: list[float] = []
     for metrics_path in sorted(model_dir.glob("seed*/metrics.jsonl")):
         rows = [
             json.loads(line)
@@ -296,7 +293,7 @@ def fmt(value: Any, spec: str = ".2f", missing: str = "—") -> str:
     return format(float(value), spec)
 
 
-def build_markdown(rows: List[Dict[str, Any]], metadata: Dict[str, Any]) -> str:
+def build_markdown(rows: list[dict[str, Any]], metadata: dict[str, Any]) -> str:
     lines = [
         "# Efficiency measurements",
         "",
@@ -311,7 +308,8 @@ def build_markdown(rows: List[Dict[str, Any]], metadata: Dict[str, Any]) -> str:
     ]
     for row in rows:
         lines.append(
-            "| {model} | {params:,} | {flops} | {mem} | {lat} | {thr} | {epoch} |".format(
+            "| {model} | {params:,} | {flops} | {mem} | {lat} | {thr} | "
+            "{epoch} |".format(
                 model=row["model"],
                 params=int(row["params"]),
                 flops=fmt(row.get("flops_m")),
@@ -408,15 +406,16 @@ def main() -> None:
             "Latency: CUDA-event GPU time per call; throughput: wall clock with "
             "one synchronization after a back-to-back burst; median over repeats.",
             "A short GPU matmul workload warms the GPU clock before timing.",
-            "Training time parsed from results/cifar100 metrics.jsonl; first epoch dropped.",
+            "Training time parsed from results/cifar100 metrics.jsonl; "
+            "first epoch dropped.",
         ],
     }
 
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for model_name in args.models:
         print(f"[profile] {model_name}", flush=True)
         model = build_model(model_name, num_classes=NUM_CLASSES).to(device)
-        row: Dict[str, Any] = {"model": model_name}
+        row: dict[str, Any] = {"model": model_name}
         row["params"] = count_parameters(model)
 
         flops = count_flops(model, device)

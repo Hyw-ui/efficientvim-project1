@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "efficientvim-course"
+version = "1.0.0"
+description = "Course-scale EfficientViM reproduction on CIFAR-100 with HSM ablation and efficiency analysis"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+license = { file = "LICENSE" }
+dependencies = [
+    "numpy>=1.26",
+    "Pillow>=10",
+    "PyYAML>=6.0",
+    "torch>=2.4",
+    "torchvision>=0.19",
+    "timm>=0.9.16",
+    "fvcore>=0.1.5",
+    "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-cov>=5",
+    "ruff>=0.8",
+]
+
+[project.scripts]
+efficientvim-train = "efficientvim_course.train:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/efficientvim_course"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+extend-exclude = ["third_party", "data", "results"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"

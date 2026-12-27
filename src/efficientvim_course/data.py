@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional, Sequence, Tuple
 
 import numpy as np
 import torch
@@ -37,7 +37,7 @@ def build_transform(is_train: bool) -> transforms.Compose:
 
 def make_stratified_split(
     targets: Sequence[int], val_ratio: float = 0.1, seed: int = 42
-) -> Tuple[np.ndarray, np.ndarray]:
+) -> tuple[np.ndarray, np.ndarray]:
     """按类别分层生成训练/验证索引。"""
     targets = np.asarray(targets)
     if targets.ndim != 1:
@@ -73,7 +73,7 @@ def load_or_create_split(
     split_file: Path,
     val_ratio: float = 0.1,
     seed: int = 42,
-) -> Tuple[np.ndarray, np.ndarray]:
+) -> tuple[np.ndarray, np.ndarray]:
     """读取固定划分；不存在时生成并保存。"""
     split_file = Path(split_file)
     if split_file.exists():
@@ -124,7 +124,7 @@ def build_datasets(
     root: str | Path,
     val_ratio: float = 0.1,
     split_seed: int = 42,
-    split_file: Optional[str | Path] = None,
+    split_file: str | Path | None = None,
     fake: bool = False,
 ):
     """构建训练、验证和测试数据集。"""

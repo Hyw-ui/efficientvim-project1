@@ -8,23 +8,21 @@ import csv
 import json
 import pickle
 import statistics
-import sys
 from collections import OrderedDict
+from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any
 
 import numpy as np
 import torch
 from torch.utils.data import DataLoader
 from torchvision import datasets
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
+from efficientvim_course.data import build_transform
+from efficientvim_course.models import build_model
 
-from src.data import build_transform  # noqa: E402
-from src.models import build_model  # noqa: E402
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 MODEL_ORDER = [
     "resnet18",
@@ -40,23 +38,27 @@ def resolve_path(path: str | Path) -> Path:
     return path if path.is_absolute() else PROJECT_ROOT / path
 
 
-def model_sort_key(name: str) -> Tuple[int, str]:
+def model_sort_key(name: str) -> tuple[int, str]:
     return (MODEL_ORDER.index(name) if name in MODEL_ORDER else len(MODEL_ORDER), name)
 
 
-def write_csv(path: Path, fieldnames: Sequence[str], rows: Sequence[Dict[str, Any]]) -> None:
+def write_csv(
+    path: Path, fieldnames: Sequence[str], rows: Sequence[dict[str, Any]]
+) -> None:
     with open(path, "w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(fieldnames), lineterminator="\n")
+        writer = csv.DictWriter(
+            handle, fieldnames=list(fieldnames), lineterminator="\n"
+        )
         writer.writeheader()
         writer.writerows(rows)
 
 
 def load_summaries(
     results_dir: Path,
-    only_models: Optional[Sequence[str]],
-    only_seeds: Optional[Sequence[int]],
-) -> "OrderedDict[str, Dict[int, Dict[str, Any]]]":
-    grouped: Dict[str, Dict[int, Dict[str, Any]]] = {}
+    only_models: Sequence[str] | None,
+    only_seeds: Sequence[int] | None,
+) -> OrderedDict[str, dict[int, dict[str, Any]]]:
+    grouped: dict[str, dict[int, dict[str, Any]]] = {}
     for summary_path in sorted(results_dir.glob("*/seed*/summary.json")):
         summary = json.loads(summary_path.read_text(encoding="utf-8"))
         model = str(summary["model"])
@@ -71,7 +73,7 @@ def load_summaries(
     if not grouped:
         raise SystemExit(f"No summaries found under {results_dir}")
 
-    ordered: "OrderedDict[str, Dict[int, Dict[str, Any]]]" = OrderedDict()
+    ordered: OrderedDict[str, dict[int, dict[str, Any]]] = OrderedDict()
     for model in sorted(grouped, key=model_sort_key):
         ordered[model] = OrderedDict(sorted(grouped[model].items()))
     return ordered
@@ -79,11 +81,11 @@ def load_summaries(
 
 def load_class_info(
     data_root: Path, fine_names_from_dataset: Sequence[str]
-) -> Tuple[List[str], List[str], Optional[np.ndarray]]:
+) -> tuple[list[str], list[str], np.ndarray | None]:
     """读取类别名和细类到粗类的映射。"""
     fine_names = list(fine_names_from_dataset)
-    coarse_names: List[str] = []
-    mapping: Optional[np.ndarray] = None
+    coarse_names: list[str] = []
+    mapping: np.ndarray | None = None
     base = data_root / "cifar-100-python"
     meta_path = base / "meta"
     test_path = base / "test"
@@ -95,7 +97,9 @@ def load_class_info(
         with open(test_path, "rb") as handle:
             test_batch = pickle.load(handle, encoding="latin1")
         mapping_arr = np.full(len(fine_names), -1, dtype=np.int64)
-        for fine, coarse in zip(test_batch["fine_labels"], test_batch["coarse_labels"]):
+        for fine, coarse in zip(
+            test_batch["fine_labels"], test_batch["coarse_labels"], strict=True
+        ):
             mapping_arr[int(fine)] = int(coarse)
         if np.all(mapping_arr >= 0):
             mapping = mapping_arr
@@ -105,7 +109,9 @@ def load_class_info(
                 "superclass analysis will be skipped"
             )
     except Exception as exc:  # noqa: BLE001
-        print(f"[warn] could not read CIFAR-100 metadata ({exc}); skipping superclasses")
+        print(
+            f"[warn] could not read CIFAR-100 metadata ({exc}); skipping superclasses"
+        )
     if len(fine_names) != len(fine_names_from_dataset):
         # 解析失败时使用 torchvision 的类别名。
         fine_names = list(fine_names_from_dataset)
@@ -113,7 +119,7 @@ def load_class_info(
 
 
 def load_model_checkpoint(
-    model: torch.nn.Module, summary: Dict[str, Any], device: torch.device
+    model: torch.nn.Module, summary: dict[str, Any], device: torch.device
 ) -> None:
     summary_path = Path(summary["_summary_path"])
     checkpoint_path = summary.get("checkpoint")
@@ -129,7 +135,11 @@ def load_model_checkpoint(
         checkpoint = torch.load(chosen, map_location=device, weights_only=False)
     except TypeError:  # 兼容旧版 PyTorch。
         checkpoint = torch.load(chosen, map_location=device)
-    state = checkpoint["model"] if isinstance(checkpoint, dict) and "model" in checkpoint else checkpoint
+    state = (
+        checkpoint["model"]
+        if isinstance(checkpoint, dict) and "model" in checkpoint
+        else checkpoint
+    )
     model.load_state_dict(state)
 
 
@@ -138,10 +148,10 @@ def infer_test(
     model: torch.nn.Module,
     loader: DataLoader,
     device: torch.device,
-) -> Tuple[np.ndarray, np.ndarray]:
+) -> tuple[np.ndarray, np.ndarray]:
     model.eval()
-    logits_parts: List[np.ndarray] = []
-    labels_parts: List[np.ndarray] = []
+    logits_parts: list[np.ndarray] = []
+    labels_parts: list[np.ndarray] = []
     for images, labels in loader:
         images = images.to(device, non_blocking=True)
         logits = model(images)
@@ -197,7 +207,9 @@ def main() -> None:
     )
     parser.add_argument("--batch-size", type=int, default=128)
     parser.add_argument("--num-workers", type=int, default=4)
-    parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    parser.add_argument(
+        "--device", default="cuda" if torch.cuda.is_available() else "cpu"
+    )
     args = parser.parse_args()
 
     results_dir = resolve_path(args.results_dir)
@@ -217,7 +229,10 @@ def main() -> None:
 
     # 只使用官方测试集，做最终报告分析。
     test_dataset = datasets.CIFAR100(
-        root=str(data_root), train=False, download=False, transform=build_transform(False)
+        root=str(data_root),
+        train=False,
+        download=False,
+        transform=build_transform(False),
     )
     if len(test_dataset.classes) != num_classes:
         raise RuntimeError(
@@ -262,21 +277,21 @@ def main() -> None:
         class_name_rows,
     )
 
-    per_class_long_rows: List[Dict[str, Any]] = []
-    per_superclass_long_rows: List[Dict[str, Any]] = []
-    per_class_means: Dict[str, np.ndarray] = {}
-    per_class_stds: Dict[str, np.ndarray] = {}
-    per_superclass_means: Dict[str, np.ndarray] = {}
-    top_confusion_rows: List[Dict[str, Any]] = []
-    model_overall: Dict[str, Dict[str, Any]] = {}
+    per_class_long_rows: list[dict[str, Any]] = []
+    per_superclass_long_rows: list[dict[str, Any]] = []
+    per_class_means: dict[str, np.ndarray] = {}
+    per_class_stds: dict[str, np.ndarray] = {}
+    per_superclass_means: dict[str, np.ndarray] = {}
+    top_confusion_rows: list[dict[str, Any]] = []
+    model_overall: dict[str, dict[str, Any]] = {}
 
     for model_name, seed_summaries in summaries.items():
         print(f"[analyze] {model_name} seeds={list(seed_summaries)}", flush=True)
         model = build_model(model_name, num_classes=num_classes).to(device)
-        class_acc_rows: List[np.ndarray] = []
-        super_acc_rows: List[np.ndarray] = []
-        confusion_list: List[np.ndarray] = []
-        seed_top1: List[float] = []
+        class_acc_rows: list[np.ndarray] = []
+        super_acc_rows: list[np.ndarray] = []
+        confusion_list: list[np.ndarray] = []
+        seed_top1: list[float] = []
 
         for seed, summary in seed_summaries.items():
             load_model_checkpoint(model, summary, device)
@@ -325,7 +340,9 @@ def main() -> None:
                 for coarse_id in range(num_coarse):
                     mask = coarse_true == coarse_id
                     coarse_total[coarse_id] = int(mask.sum())
-                    coarse_correct[coarse_id] = int((y_pred[mask] == y_true[mask]).sum())
+                    coarse_correct[coarse_id] = int(
+                        (y_pred[mask] == y_true[mask]).sum()
+                    )
                 coarse_acc = coarse_correct / np.maximum(coarse_total, 1)
                 super_acc_rows.append(coarse_acc)
                 for coarse_id in range(num_coarse):
@@ -377,7 +394,10 @@ def main() -> None:
             for true_id in range(num_classes):
                 writer.writerow(
                     [fine_names[true_id]]
-                    + [f"{confusion_norm[true_id, pred_id]:.6f}" for pred_id in range(num_classes)]
+                    + [
+                        f"{confusion_norm[true_id, pred_id]:.6f}"
+                        for pred_id in range(num_classes)
+                    ]
                 )
 
         if super_acc_rows:
@@ -433,7 +453,11 @@ def main() -> None:
             if len(seed_top1) > 1
             else 0.0,
             "best_val_top1_mean": round(
-                float(statistics.mean(float(s["best_val_top1"]) for s in seed_summaries.values())),
+                float(
+                    statistics.mean(
+                        float(s["best_val_top1"]) for s in seed_summaries.values()
+                    )
+                ),
                 6,
             ),
             "worst_classes": worst,
@@ -445,7 +469,7 @@ def main() -> None:
             torch.cuda.empty_cache()
 
     # 汇总多个种子的逐类准确率。
-    class_summary_rows: List[Dict[str, Any]] = []
+    class_summary_rows: list[dict[str, Any]] = []
     for model_name in summaries:
         mean = per_class_means[model_name]
         std = per_class_stds[model_name]
@@ -532,12 +556,14 @@ def main() -> None:
     other_models = [name for name in per_class_means if name != reference]
     comparison_rows = []
     for cls in range(num_classes):
-        row: Dict[str, Any] = {
+        row: dict[str, Any] = {
             "class_id": cls,
             "class_name": fine_names[cls],
         }
         for model_name in per_class_means:
-            row[f"{model_name}_mean"] = round(float(per_class_means[model_name][cls]), 6)
+            row[f"{model_name}_mean"] = round(
+                float(per_class_means[model_name][cls]), 6
+            )
             row[f"{model_name}_std"] = round(float(per_class_stds[model_name][cls]), 6)
         for other in other_models:
             row[f"delta_{reference}_vs_{other}"] = round(
@@ -555,16 +581,14 @@ def main() -> None:
 
     # 选择主基线：最强且不是参考模型或消融模型。
     baselines = [
-        name
-        for name in per_class_means
-        if name != reference and name != ABLATION_MODEL
+        name for name in per_class_means if name != reference and name != ABLATION_MODEL
     ]
     strongest_baseline = None
     if baselines:
         strongest_baseline = max(
             baselines, key=lambda name: float(model_overall[name]["test_top1_mean"])
         )
-    delta_info: Dict[str, Any] = {}
+    delta_info: dict[str, Any] = {}
     for other in other_models:
         delta_rows = [
             {
@@ -573,7 +597,9 @@ def main() -> None:
                 "reference_mean": round(float(per_class_means[reference][cls]), 6),
                 "other_mean": round(float(per_class_means[other][cls]), 6),
                 "delta": round(
-                    float(per_class_means[reference][cls] - per_class_means[other][cls]),
+                    float(
+                        per_class_means[reference][cls] - per_class_means[other][cls]
+                    ),
                     6,
                 ),
             }

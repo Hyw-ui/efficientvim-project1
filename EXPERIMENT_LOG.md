@@ -28,8 +28,8 @@
 训练和评估命令模板（在 `project1` 目录执行）：
 
 ```powershell
-$PY = "..\EfficientViM-main\.venv\Scripts\python.exe"
-& $PY src/train.py --config configs/cifar100_resnet18.yaml --seed 0
+$PY = ".\.venv\Scripts\python.exe"
+& $PY -m efficientvim_course.train --config configs/cifar100_resnet18.yaml --seed 0
 # 其余模型把配置文件名和 --seed 换成对应值
 ```
 
@@ -49,10 +49,10 @@ $PY = "..\EfficientViM-main\.venv\Scripts\python.exe"
 
 ```powershell
 # 冒烟测试（随机数据）
-& $PY src/train.py --config configs/smoke.yaml --fake-data --max-train-batches 3 --max-val-batches 2
+& $PY -m efficientvim_course.train --config configs/smoke.yaml --fake-data --max-train-batches 3 --max-val-batches 2
 
 # 真实数据单批检查
-& $PY src/train.py --config configs/cifar100_resnet18.yaml --epochs 1 --max-val-batches 10 --name check_real
+& $PY -m efficientvim_course.train --config configs/cifar100_resnet18.yaml --epochs 1 --max-val-batches 10 --name check_real
 ```
 
 ## 3. 主实验（2026-12-25 23:30 ～ 12-26 13:29）
@@ -60,17 +60,17 @@ $PY = "..\EfficientViM-main\.venv\Scripts\python.exe"
 三个模型使用相同的数据划分、增强、优化器、epoch 数和种子规则；唯一差异是模型结构和配置。对应命令：
 
 ```powershell
-& $PY src/train.py --config configs/cifar100_resnet18.yaml --seed 0
-& $PY src/train.py --config configs/cifar100_resnet18.yaml --seed 1
-& $PY src/train.py --config configs/cifar100_resnet18.yaml --seed 2
+& $PY -m efficientvim_course.train --config configs/cifar100_resnet18.yaml --seed 0
+& $PY -m efficientvim_course.train --config configs/cifar100_resnet18.yaml --seed 1
+& $PY -m efficientvim_course.train --config configs/cifar100_resnet18.yaml --seed 2
 
-& $PY src/train.py --config configs/cifar100_mobilenetv3_small.yaml --seed 0
-& $PY src/train.py --config configs/cifar100_mobilenetv3_small.yaml --seed 1
-& $PY src/train.py --config configs/cifar100_mobilenetv3_small.yaml --seed 2
+& $PY -m efficientvim_course.train --config configs/cifar100_mobilenetv3_small.yaml --seed 0
+& $PY -m efficientvim_course.train --config configs/cifar100_mobilenetv3_small.yaml --seed 1
+& $PY -m efficientvim_course.train --config configs/cifar100_mobilenetv3_small.yaml --seed 2
 
-& $PY src/train.py --config configs/cifar100_efficientvim_mini.yaml --seed 0
-& $PY src/train.py --config configs/cifar100_efficientvim_mini.yaml --seed 1
-& $PY src/train.py --config configs/cifar100_efficientvim_mini.yaml --seed 2
+& $PY -m efficientvim_course.train --config configs/cifar100_efficientvim_mini.yaml --seed 0
+& $PY -m efficientvim_course.train --config configs/cifar100_efficientvim_mini.yaml --seed 1
+& $PY -m efficientvim_course.train --config configs/cifar100_efficientvim_mini.yaml --seed 2
 ```
 
 执行顺序为：ResNet-18 → MobileNetV3-Small → EfficientViM-mini；完成时间按 `summary.json` 的修改时间记录如下。
@@ -113,9 +113,9 @@ $PY = "..\EfficientViM-main\.venv\Scripts\python.exe"
 命令：
 
 ```powershell
-& $PY src/train.py --config configs/cifar100_efficientvim_mini_conv.yaml --seed 0
-& $PY src/train.py --config configs/cifar100_efficientvim_mini_conv.yaml --seed 1
-& $PY src/train.py --config configs/cifar100_efficientvim_mini_conv.yaml --seed 2
+& $PY -m efficientvim_course.train --config configs/cifar100_efficientvim_mini_conv.yaml --seed 0
+& $PY -m efficientvim_course.train --config configs/cifar100_efficientvim_mini_conv.yaml --seed 1
+& $PY -m efficientvim_course.train --config configs/cifar100_efficientvim_mini_conv.yaml --seed 2
 ```
 
 | 顺序 | seed | 完成时间 | Test Top-1 (%) | Best Val Top-1 (%) | 最佳 epoch | 训练 (s/epoch) |
@@ -172,6 +172,7 @@ $PY = "..\EfficientViM-main\.venv\Scripts\python.exe"
 - 12-27：完成最终实验报告，报告包含官方 ImageNet 设置与课程 CIFAR-100 设置的对照、主结果、HSM 消融、效率、误差分析、局限和复现命令。
 - 当前验证：`pytest tests -q` 通过 10 个测试；CIFAR-100 数据可正常加载（训练集 50,000、测试集 10,000）。
 - 最终报告已填写作者信息、学号、组内分工和生成式 AI 使用说明。
+- 12-27：按新增课程规范完成代码工程化整理：代码迁入 `src/efficientvim_course/`，官方分类代码登记在 `third_party/EfficientViM-main/`，新增 `pyproject.toml`、`LICENSE`、`docs/`、`data/README.md`、CI/PR 模板与 `CONTRIBUTING.md`；本地 `ruff check`、`ruff format --check` 和 `pytest -q` 均通过。
 
 ## 7. 当前结论
 
