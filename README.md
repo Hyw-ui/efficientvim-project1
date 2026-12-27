@@ -1,5 +1,7 @@
 # EfficientViM 课程项目1：轻量视觉模型复现与效率分析
 
+GitHub 仓库：<https://github.com/Hyw-ui/efficientvim-project1>
+
 **一句话简介：** 在 CIFAR-100 上以统一训练预算复现课程版 EfficientViM，并完成
 HSM 消融、效率测量与误差分析。
 
@@ -70,8 +72,9 @@ project1/
 ## 环境要求与安装
 
 需要 Python 3.11–3.12；正式实验在 Python 3.12.4、PyTorch 2.14.1+cu130、
-CUDA 13.0、NVIDIA GeForce RTX 4060 Laptop（8GB）上完成。解压代码包后进入
-`project1/` 目录执行：
+CUDA 13.0、NVIDIA GeForce RTX 4060 Laptop（8GB）上完成。从 GitHub 克隆后
+进入 `efficientvim-project1/`，或解压代码包后进入 `project1/`，后续命令均在
+仓库根目录执行：
 
 ```powershell
 python -m venv .venv

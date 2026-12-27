@@ -36,9 +36,11 @@ pytest -q
 ## 4. 版本与协作
 
 - Git 提交使用 `type(scope): summary` 格式。
-- 最终代码在本地 Git 仓库冻结，标记为 `v1.0.0`；代码包包含提交历史。
-- 分支、Issue、PR 和审查流程见 `CONTRIBUTING.md`。当前代码包为本地仓库交付，
-  未绑定远程 GitHub 账号；后续推送后可直接启用已提供的 CI 工作流和 PR 模板。
+- 远程仓库：<https://github.com/Hyw-ui/efficientvim-project1>。
+- `main` 为稳定分支；`feature/engineering-standards` 经分支合并进入 `main`，
+  最终代码标记为 `v1.0.0`，代码包包含提交历史。
+- 分支、Issue、PR 和审查流程见 `CONTRIBUTING.md`；`.github/workflows/ci.yml`
+  在推送 `main` 和提交 Pull Request 时执行质量门禁。
 
 ## 5. 数据与第三方代码
 
